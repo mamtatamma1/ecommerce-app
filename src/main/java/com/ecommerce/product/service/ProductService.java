@@ -1,11 +1,12 @@
 package com.ecommerce.product.service;
 
+import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.product.model.Product;
 import com.ecommerce.product.dto.ProductRequest;
 import com.ecommerce.product.repository.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,16 +20,20 @@ public class ProductService {
     }
 
     // Get all products
+    @Transactional(readOnly = true)
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
 
     // Get product by ID
-    public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
+    @Transactional(readOnly = true)
+    public Product getProductById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
     }
 
     // Create product
+    @Transactional
     public Product createProduct(ProductRequest request) {
         Product newProduct = new Product(
                 null,
@@ -40,6 +45,7 @@ public class ProductService {
     }
 
     // Update product
+    @Transactional
     public Optional<Product> updateProduct(Long id, ProductRequest request){
         Optional<Product> existingProductById =
                 productRepository.findById(id);
