@@ -1,268 +1,240 @@
-# E-Commerce Microservices Application
+# E-Commerce Order Management System
 
-A hands-on E-Commerce backend project built using **Java 17 and Spring Boot**, evolving from a foundational Spring Boot application into a scalable, distributed microservices-based architecture.
+A Java-based E-Commerce Order Management System built using Spring Boot and PostgreSQL. The project follows a modular backend architecture and is being developed incrementally, with the long-term goal of evolving into a production-oriented microservices architecture.
 
-This project is designed to explore real-world backend development concepts through practical implementation, covering REST API development, database management, microservices architecture, messaging systems, security, testing, DevOps and system design.
+## Technology Stack
 
-## 🎯 Project Objectives
-
-- Build a real-world E-Commerce backend application.
-- Strengthen Java and Spring Boot fundamentals.
-- Understand REST API design and backend architecture.
-- Implement database persistence and transaction management.
-- Learn microservices architecture and inter-service communication.
-- Explore event-driven architecture using Apache Kafka.
-- Implement authentication, authorization and application security.
-- Gain practical experience with testing, containerization and cloud deployment.
-- Understand High-Level Design (HLD) and Low-Level Design (LLD).
-
-## 🛠️ Technology Stack
-
-| Category | Technologies |
+| Technology | Purpose |
 |---|---|
-| Programming Language | Java 17 |
-| Backend Framework | Spring Boot |
-| Build Tool | Maven |
-| API Development | Spring Web, REST APIs |
-| Database | PostgreSQL |
-| ORM | Hibernate, Spring Data JPA |
-| Security | Spring Security, JWT |
-| Messaging | Apache Kafka |
-| Caching | Redis |
-| Testing | JUnit 5, Mockito, Testcontainers |
-| Containerization | Docker, Docker Compose |
-| CI/CD | GitHub Actions, Jenkins |
-| Cloud | AWS |
-| Orchestration | Kubernetes |
-| Monitoring | Spring Boot Actuator, Prometheus, Grafana |
-| Version Control | Git, GitHub |
+| Java 17 | Programming language |
+| Spring Boot 4.2.0 | Backend framework |
+| Spring Web MVC | REST API development |
+| Spring Data JPA | Database persistence |
+| Hibernate | ORM |
+| PostgreSQL 17 | Relational database |
+| Maven | Build and dependency management |
+| Docker | Database containerization |
+| JUnit 5 | Unit and integration testing |
+| Mockito | Mocking dependencies |
+| MockMvc | REST API integration testing |
+| Git & GitHub | Version control |
 
-*The technology stack will be introduced incrementally as the project evolves.*
+## Architecture
 
-## 🏗️ Application Architecture
-
-The project will initially follow a layered, modular backend architecture and gradually evolve into independently deployable microservices.
-
-### Planned Microservices
-
-| Service | Responsibility |
-|---|---|
-| API Gateway | Entry point for client requests and request routing |
-| User Service | Customer registration, authentication and user management |
-| Product Service | Product catalogue, pricing and product management |
-| Order Service | Shopping cart, order placement and order management |
-| Inventory Service | Stock management and inventory reservation |
-| Payment Service | Payment processing and payment status |
-| Notification Service | Email and order notifications |
-| Analytics Service | Order and business analytics |
-
-## 📌 Project Development Roadmap
-
-### Phase 1 – Spring Boot Fundamentals and Product CRUD APIs
-- [x] Initialize Spring Boot project using Java 17 and Maven.
-- [x] Understand basic Controller-Service architecture.
-- [x] Implement Product model and request DTO.
-- [x] Implement GET all products API.
-- [x] Implement GET product by ID API.
-- [x] Implement POST create product API.
-- [x] Implement PUT update product API.
-- [x] Implement DELETE product API.
-- [x] Add basic request validation.
-- [x] Understand constructor-based dependency injection.
-
-### Phase 2 – Spring Framework and Spring Boot Fundamentals
-- [ ] Spring Framework architecture and core concepts.
-- [ ] Inversion of Control (IoC) and Dependency Injection (DI).
-- [ ] Spring Beans and bean lifecycle.
-- [ ] Bean scopes and component scanning.
-- [ ] Stereotype annotations and Spring configuration.
-- [ ] Spring Boot auto-configuration and starter dependencies.
-- [ ] Application properties, profiles and externalized configuration.
-- [ ] Logging and Spring Boot Actuator.
-
-### Phase 3 – REST API Development
-- [ ] HTTP methods and status codes.
-- [ ] Request parameters and request headers.
-- [ ] DTO and Entity separation.
-- [ ] Bean Validation.
-- [ ] Global exception handling.
-- [ ] Custom exceptions.
-- [ ] Pagination and sorting.
-
-### Phase 4 – Database Integration
-- [ ] PostgreSQL setup and database fundamentals.
-- [ ] Spring Data JPA and Hibernate.
-- [ ] Entity mapping and repository layer.
-- [ ] Entity relationships.
-- [ ] Transaction management.
-- [ ] Replace in-memory storage with PostgreSQL.
-
-### Phase 5 – Testing
-- [ ] JUnit 5 fundamentals.
-- [ ] Mockito and mocking dependencies.
-- [ ] Service layer unit testing.
-- [ ] Controller testing using MockMvc.
-- [ ] Spring Boot integration testing.
-- [ ] Testcontainers.
-
-### Phase 6 – Advanced Spring Boot
-- [ ] Spring Security fundamentals.
-- [ ] Authentication and authorization.
-- [ ] JWT implementation.
-- [ ] Password encryption.
-- [ ] Caching with Redis.
-- [ ] Asynchronous processing.
-- [ ] Transaction management in depth.
-
-### Phase 7 – Microservices Architecture
-- [ ] Understand monolithic vs microservices architecture.
-- [ ] Identify service boundaries.
-- [ ] Extract independent microservices.
-- [ ] Implement API Gateway.
-- [ ] Service-to-service communication.
-- [ ] Service discovery and configuration management.
-- [ ] Distributed transactions and Saga pattern.
-- [ ] Circuit breakers, retries and timeouts.
-- [ ] Idempotency and Outbox pattern.
-
-### Phase 8 – Event-Driven Architecture with Kafka
-- [ ] Kafka fundamentals and architecture.
-- [ ] Producers, consumers, brokers and topics.
-- [ ] Partitions and consumer groups.
-- [ ] Spring Kafka integration.
-- [ ] Event-driven communication.
-- [ ] Retry mechanisms and Dead Letter Topics.
-- [ ] Transactions and delivery guarantees.
-
-### Phase 9 – DevOps and Deployment
-- [ ] Docker fundamentals.
-- [ ] Dockerize Spring Boot services.
-- [ ] Docker Compose.
-- [ ] GitHub Actions and CI/CD pipelines.
-- [ ] Jenkins fundamentals.
-- [ ] Kubernetes fundamentals and deployment.
-- [ ] AWS deployment.
-
-### Phase 10 – Monitoring and System Design
-- [ ] Application monitoring using Actuator.
-- [ ] Metrics using Prometheus and Grafana.
-- [ ] Distributed tracing.
-- [ ] Centralized logging.
-- [ ] High-Level Design (HLD).
-- [ ] Low-Level Design (LLD).
-- [ ] Scalability, availability and fault tolerance.
-- [ ] Performance optimization.
-
-## 📂 Project Structure
-
-Initial project structure:
+The application currently follows a modular monolith architecture.
 
 ```text
-ecommerce-microservices-app/
+com.ecommerce
 │
-├── src/
-│   ├── main/
-│   │   ├── java/com/ecommerce/
-│   │   │   ├── product/
-│   │   │   │   ├── controller/
-│   │   │   │   ├── service/
-│   │   │   │   ├── model/
-│   │   │   │   └── dto/
-│   │   │   │
-│   │   │   └── EcommerceAppApplication.java
-│   │   │
-│   │   └── resources/
-│   │       └── application.properties
-│   │
-│   └── test/
+├── exception
+│   ├── GlobalExceptionHandler
+│   ├── ErrorResponse
+│   └── ResourceNotFoundException
 │
-├── pom.xml
-└── README.md
+├── product
+│   ├── controller
+│   ├── dto
+│   ├── model
+│   ├── repository
+│   └── service
+│
+├── order
+│   ├── controller
+│   ├── dto
+│   ├── model
+│   ├── repository
+│   └── service
+│
+└── EcommerceAppApplication.java
 ```
 
-The structure will evolve as additional modules and independent microservices are introduced.
+## Implemented Modules
 
-## 🚀 Getting Started
+### Phase 1 – Project Setup and Product CRUD
+
+- Initialize Spring Boot project.
+- Configure project structure and REST controllers.
+- Implement Product CRUD APIs.
+- Implement service-layer business logic.
+
+### Phase 2 – Database Integration
+
+- Configure PostgreSQL using Docker Compose.
+- Integrate Spring Data JPA and Hibernate.
+- Create Product entity and ProductRepository.
+- Persist and retrieve product data from PostgreSQL.
+
+### Phase 3 – Production-Ready Product Module
+
+- Implement request DTOs and validation.
+- Add custom exceptions and global exception handling.
+- Introduce structured API error responses.
+- Add database constraints.
+- Implement transactional service operations.
+- Add unit and integration tests.
+
+### Phase 4 – Order Management
+
+- Implement Order and OrderItem entities.
+- Establish One-to-Many and Many-to-One JPA relationships.
+- Implement order placement with multiple products.
+- Calculate item subtotals and order totals using BigDecimal.
+- Store product price snapshots in order items.
+- Implement OrderRequest and response DTOs.
+- Implement order retrieval APIs.
+- Add transactional order placement.
+- Implement order status management.
+
+**Order Status Transitions**
+
+| Current Status | Allowed Next Status |
+|---|---|
+| PENDING | CONFIRMED |
+| PENDING | CANCELLED |
+| CONFIRMED | COMPLETED |
+
+- Reject invalid status transitions.
+- Implement global exception handling for business rule violations.
+- Add OrderService unit tests using JUnit 5 and Mockito.
+- Add OrderController integration tests using MockMvc and PostgreSQL.
+
+## REST API Endpoints
+
+### Product APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/products` | Get all products |
+| GET | `/api/products/{id}` | Get product by ID |
+| POST | `/api/products` | Create product |
+| PUT | `/api/products/{id}` | Update product |
+| DELETE | `/api/products/{id}` | Delete product |
+
+### Order APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/orders` | Place a new order |
+| GET | `/api/orders` | Get all orders |
+| GET | `/api/orders/{id}` | Get order by ID |
+| PATCH | `/api/orders/{id}/status` | Update order status |
+
+### Sample Order Request
+
+`POST /api/orders`
+
+```json
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ]
+}
+```
+
+### Sample Order Status Update
+
+`PATCH /api/orders/1/status`
+
+```json
+{
+  "status": "CONFIRMED"
+}
+```
+
+## Database Design
+
+Current database tables:
+
+- `products`
+- `orders`
+- `order_items`
+
+Relationships:
+
+- One Order can contain multiple OrderItems.
+- Each OrderItem references one Product.
+- Product pricing is captured in OrderItem at the time of order placement.
+
+## Running the Application
 
 ### Prerequisites
 
-- Java 17 or later (Java 17 is the project's target version).
-- Maven.
-- Git.
-- IntelliJ IDEA, Eclipse or another Java IDE.
-- PostgreSQL (required in the database integration phase).
+- Java 17
+- Maven
+- Docker Desktop
+- Git
 
-### Clone the Repository
-
-```bash
-git clone https://github.com/<your-username>/ecommerce-microservices-app.git
-```
-
-### Navigate to the Project
+### 1. Clone the repository
 
 ```bash
-cd ecommerce-microservices-app
+git clone https://github.com/mamtatamma1/ecommerce-app.git
+cd ecommerce-app
 ```
 
-### Verify Java Version
+### 2. Start PostgreSQL
 
 ```bash
-java -version
+docker compose up -d
 ```
 
-### Build the Application
-
-```bash
-./mvnw clean package
-```
-
-### Run the Application
+### 3. Run the application
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-## 🔗 Initial Product API Endpoints
+Application runs at:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/products` | Retrieve all products |
-| GET | `/api/products/{id}` | Retrieve product by ID |
-| POST | `/api/products` | Create a product |
-| PUT | `/api/products/{id}` | Update a product |
-| DELETE | `/api/products/{id}` | Delete a product |
+`http://localhost:8080`
 
-### Sample POST Request
+### 4. Run tests
 
-```json
-{
-  "name": "Keyboard",
-  "price": 1500
-}
+```bash
+./mvnw clean verify
 ```
 
-**Note:** The initial Product APIs use in-memory storage. Data is not persisted after application restart. PostgreSQL integration is planned for a subsequent phase.
+## Upcoming Development Roadmap
 
-## 📚 Learning Approach
+### Phase 5 – Customer Management
+- Customer entity and CRUD APIs.
+- Customer request and response DTOs.
+- Associate customers with orders.
+- Customer order history.
+- Unit and integration tests.
 
-This project is developed incrementally with a focus on understanding concepts rather than simply completing implementation tasks.
+### Phase 6 – Cart Management
+- Shopping cart and cart items.
+- Add, update, and remove cart items.
+- Cart total calculation.
 
-Each phase includes:
+### Phase 7 – Inventory Management
+- Stock management.
+- Inventory reservation.
+- Stock validation.
 
-- Conceptual explanations.
-- Practical implementation.
-- Code organization and best practices.
-- API testing.
-- Unit and integration testing.
-- Architecture and design discussions.
-- Real-world backend development scenarios.
+### Phase 8 – Payment Management
+- Payment entity and payment APIs.
+- Payment status tracking.
+- Payment and order lifecycle integration.
 
-## 👨‍💻 Author
+### Future Microservices Evolution
+- Spring Security and JWT authentication.
+- API Gateway and service discovery.
+- Kafka and event-driven communication.
+- Redis caching.
+- Distributed transactions and Saga pattern.
+- Dockerized services and Kubernetes.
+- CI/CD pipelines.
+- AWS deployment.
+- Monitoring and observability.
 
-Developed as a hands-on Java backend engineering and system design learning project.
+## Project Objective
 
-**Repository:** `ecommerce-microservices-app`
-
----
-
-⭐ If you find this project useful, feel free to explore, fork and learn from it.
+Build a practical, industry-oriented Java backend application demonstrating REST API development, database engineering, transactional processing, testing, microservices architecture, distributed systems, and production engineering.

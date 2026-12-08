@@ -1,5 +1,5 @@
 
-package com.ecommerce.product.controller;
+package com.ecommerce.product.integration.controller;
 
 import org.junit.jupiter.api.Test;
 
