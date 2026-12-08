@@ -3,10 +3,8 @@ package com.ecommerce.order.controller;
 import com.ecommerce.order.dto.OrderRequest;
 import com.ecommerce.order.dto.OrderResponse;
 import com.ecommerce.order.dto.OrderStatusRequest;
-import com.ecommerce.order.model.Order;
 import com.ecommerce.order.service.OrderService;
 import jakarta.validation.Valid;
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -57,6 +55,16 @@ public class OrderController {
         OrderResponse response = orderService.updateOrderStatus(id, request.getStatus());
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/customer/{customerId}")
+    public ResponseEntity<List<OrderResponse>> getOrdersByCustomerId(
+            @PathVariable Long customerId) {
+
+        List<OrderResponse> orders =
+                orderService.getOrdersByCustomerId(customerId);
+
+        return ResponseEntity.ok(orders);
     }
 
 }

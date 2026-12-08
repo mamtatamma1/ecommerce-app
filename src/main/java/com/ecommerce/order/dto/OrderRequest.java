@@ -15,6 +15,10 @@ import java.util.List;
 @NoArgsConstructor
 public class OrderRequest {
 
+    @NotNull(message = "Customer ID is required")
+    @Positive(message = "Customer ID must be greater than zero")
+    private Long customerId;
+
     @NotEmpty(message = "Order must contain at least one item")
     @Valid
     private List<OrderItemRequest> items;

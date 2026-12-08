@@ -45,6 +45,13 @@ com.ecommerce
 │   ├── repository
 │   └── service
 │
+├── customer
+│   ├── controller
+│   ├── dto
+│   ├── model
+│   ├── repository
+│   └── service
+│
 └── EcommerceAppApplication.java
 ```
 
@@ -98,6 +105,22 @@ com.ecommerce
 - Add OrderService unit tests using JUnit 5 and Mockito.
 - Add OrderController integration tests using MockMvc and PostgreSQL.
 
+### Phase 5 – Customer Management
+
+- Implement Customer entity and CustomerRepository.
+- Add CustomerRequest and CustomerResponse DTOs.
+- Implement customer registration and retrieval APIs.
+- Implement customer update functionality.
+- Add request validation for customer name, email, and phone.
+- Enforce unique customer email addresses.
+- Implement customer lookup and duplicate email validation.
+- Establish a One-to-Many relationship between Customer and Order.
+- Associate each order with an existing customer using customer ID.
+- Update order placement to validate and associate the customer.
+- Include customer ID and customer name in order responses.
+- Implement customer-specific order history retrieval.
+- Add unit and integration tests for customer and order functionality.
+
 ## REST API Endpoints
 
 ### Product APIs
@@ -110,6 +133,15 @@ com.ecommerce
 | PUT | `/api/products/{id}` | Update product |
 | DELETE | `/api/products/{id}` | Delete product |
 
+### Customer APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/customers` | Register a customer |
+| GET | `/api/customers` | Get all customers |
+| GET | `/api/customers/{id}` | Get customer by ID |
+| PUT | `/api/customers/{id}` | Update customer |
+
 ### Order APIs
 
 | Method | Endpoint | Description |
@@ -118,6 +150,19 @@ com.ecommerce
 | GET | `/api/orders` | Get all orders |
 | GET | `/api/orders/{id}` | Get order by ID |
 | PATCH | `/api/orders/{id}/status` | Update order status |
+| GET | `/api/orders/customer/{customerId}` | Get orders by customer ID |
+
+### Sample Customer Request
+
+`POST /api/customers`
+
+```json
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "phone": "9876543210"
+}
+```
 
 ### Sample Order Request
 
@@ -125,6 +170,7 @@ com.ecommerce
 
 ```json
 {
+  "customerId": 1,
   "items": [
     {
       "productId": 1,
@@ -153,11 +199,14 @@ com.ecommerce
 Current database tables:
 
 - `products`
+- `customers`
 - `orders`
 - `order_items`
 
 Relationships:
 
+- One Customer can place multiple Orders.
+- Each Order belongs to one Customer.
 - One Order can contain multiple OrderItems.
 - Each OrderItem references one Product.
 - Product pricing is captured in OrderItem at the time of order placement.
@@ -202,29 +251,27 @@ Application runs at:
 
 ## Upcoming Development Roadmap
 
-### Phase 5 – Customer Management
-- Customer entity and CRUD APIs.
-- Customer request and response DTOs.
-- Associate customers with orders.
-- Customer order history.
-- Unit and integration tests.
-
 ### Phase 6 – Cart Management
+
 - Shopping cart and cart items.
 - Add, update, and remove cart items.
 - Cart total calculation.
+- Associate shopping carts with customers.
 
 ### Phase 7 – Inventory Management
+
 - Stock management.
 - Inventory reservation.
 - Stock validation.
 
 ### Phase 8 – Payment Management
+
 - Payment entity and payment APIs.
 - Payment status tracking.
 - Payment and order lifecycle integration.
 
 ### Future Microservices Evolution
+
 - Spring Security and JWT authentication.
 - API Gateway and service discovery.
 - Kafka and event-driven communication.

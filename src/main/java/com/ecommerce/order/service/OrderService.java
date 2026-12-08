@@ -1,10 +1,11 @@
 package com.ecommerce.order.service;
 
+import com.ecommerce.customer.model.Customer;
+import com.ecommerce.customer.repository.CustomerRepository;
 import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.order.dto.OrderItemResponse;
 import com.ecommerce.order.dto.OrderRequest;
 import com.ecommerce.order.dto.OrderResponse;
-import com.ecommerce.order.dto.OrderStatusRequest;
 import com.ecommerce.order.model.Order;
 import com.ecommerce.order.model.OrderItem;
 import com.ecommerce.order.model.OrderStatus;
@@ -18,17 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final CustomerRepository customerRepository;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository) {
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, CustomerRepository customerRepository) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.customerRepository = customerRepository;
     }
 
     @Transactional
@@ -68,6 +70,15 @@ public class OrderService {
         }
 
         order.setTotalAmount(totalAmount);
+
+        Customer customer = customerRepository.findById(request.getCustomerId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Customer not found with id: " + request.getCustomerId()
+                        )
+                );
+
+        order.setCustomer(customer);
         Order savedOrder = orderRepository.save(order);
 
         return toOrderResponse(savedOrder);
@@ -125,7 +136,22 @@ public class OrderService {
         return toOrderResponse(updatedOrder);
     }
 
-    private OrderResponse toOrderResponse(Order order) {
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getOrdersByCustomerId(Long customerId) {
+
+        // Verify customer exists
+        customerRepository.findById(customerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Customer not found with id: " + customerId
+                ));
+
+        return orderRepository.findByCustomerId(customerId)
+                .stream()
+                .map(this::toOrderResponse)
+                .toList();
+    }
+
+    public OrderResponse toOrderResponse(Order order) {
 
         List<OrderItemResponse> itemResponses =
                 order.getOrderItems().stream()
@@ -136,6 +162,7 @@ public class OrderService {
                                 item.getQuantity(),
                                 item.getUnitPrice(),
                                 item.getSubtotal()
+
                         ))
                         .toList();
 
@@ -145,6 +172,8 @@ public class OrderService {
                 order.getOrderDate(),
                 order.getTotalAmount(),
                 order.getStatus(),
+                order.getCustomer().getId(),
+                order.getCustomer().getName(),
                 itemResponses
         );
     }

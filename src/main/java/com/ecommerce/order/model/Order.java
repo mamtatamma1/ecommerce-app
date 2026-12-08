@@ -1,7 +1,10 @@
 package com.ecommerce.order.model;
 
+import com.ecommerce.customer.model.Customer;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -46,6 +49,10 @@ public class Order {
             orphanRemoval = true
     )
     private List<OrderItem> orderItems = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
     public void addOrderItem(OrderItem orderItem) {
         orderItems.add(orderItem);

@@ -1,7 +1,8 @@
 package com.ecommerce.order.dto;
 
 import com.ecommerce.order.model.OrderStatus;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,5 +17,7 @@ public class OrderResponse {
     private LocalDateTime orderDate;
     private BigDecimal totalAmount;
     private OrderStatus status;
+    private Long customerId;
+    private String customerName;
     private List<OrderItemResponse> items;
 }
