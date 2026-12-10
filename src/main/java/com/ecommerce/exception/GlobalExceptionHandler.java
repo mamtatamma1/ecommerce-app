@@ -36,6 +36,8 @@ public class GlobalExceptionHandler {
             Exception exception,
             HttpServletRequest request) {
 
+        exception.printStackTrace();
+
         ErrorResponse errorResponse = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),

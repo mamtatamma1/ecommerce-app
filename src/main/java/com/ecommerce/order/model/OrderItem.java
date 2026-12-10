@@ -1,5 +1,6 @@
 package com.ecommerce.order.model;
 
+import com.ecommerce.common.BaseAuditableEntity;
 import com.ecommerce.product.model.Product;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,7 +13,7 @@ import java.math.BigDecimal;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class OrderItem {
+public class OrderItem extends BaseAuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

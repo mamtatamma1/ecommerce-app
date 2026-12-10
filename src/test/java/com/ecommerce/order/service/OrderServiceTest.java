@@ -1,6 +1,8 @@
 
 package com.ecommerce.order.service;
 
+import com.ecommerce.customer.model.Customer;
+import com.ecommerce.customer.repository.CustomerRepository;
 import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.order.dto.OrderRequest;
 import com.ecommerce.order.dto.OrderResponse;
@@ -34,13 +36,30 @@ class OrderServiceTest {
     @Mock
     private ProductRepository productRepository;
 
+    @Mock
+    private CustomerRepository customerRepository;
+
     @InjectMocks
     private OrderService orderService;
+
+    private Customer createTestCustomer() {
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setName("Test Customer");
+        customer.setEmail("test@example.com");
+        customer.setPhone("9876543210");
+        return customer;
+    }
 
     @Test
     void shouldPlaceOrderSuccessfully() {
 
+        Customer customer = createTestCustomer();
+
         Product product = new Product(1L, "Keyboard", 1000.0);
+
+        when(customerRepository.findById(1L))
+                .thenReturn(Optional.of(customer));
 
         when(productRepository.findById(1L))
                 .thenReturn(Optional.of(product));
@@ -49,6 +68,7 @@ class OrderServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         OrderRequest request = new OrderRequest(
+                1L,
                 List.of(new OrderRequest.OrderItemRequest(1L, 2))
         );
 
@@ -58,7 +78,10 @@ class OrderServiceTest {
         assertEquals(BigDecimal.valueOf(2000.0), response.getTotalAmount());
         assertEquals(OrderStatus.PENDING, response.getStatus());
         assertEquals(1, response.getItems().size());
+        assertEquals(1L, response.getCustomerId());
+        assertEquals("Test Customer", response.getCustomerName());
 
+        verify(customerRepository, times(1)).findById(1L);
         verify(orderRepository, times(1)).save(any(Order.class));
     }
 
@@ -69,6 +92,7 @@ class OrderServiceTest {
                 .thenReturn(Optional.empty());
 
         OrderRequest request = new OrderRequest(
+                1L,
                 List.of(new OrderRequest.OrderItemRequest(999L, 1))
         );
 
@@ -88,6 +112,7 @@ class OrderServiceTest {
         order.setOrderNumber("ORD-TEST-001");
         order.setTotalAmount(BigDecimal.valueOf(2000));
         order.setStatus(OrderStatus.PENDING);
+        order.setCustomer(createTestCustomer());
 
         when(orderRepository.findById(1L))
                 .thenReturn(Optional.of(order));
@@ -98,6 +123,7 @@ class OrderServiceTest {
         assertEquals(1L, response.getId());
         assertEquals("ORD-TEST-001", response.getOrderNumber());
         assertEquals(OrderStatus.PENDING, response.getStatus());
+        assertEquals(1L, response.getCustomerId());
     }
 
     @Test
@@ -108,6 +134,7 @@ class OrderServiceTest {
         order.setOrderNumber("ORD-TEST-002");
         order.setTotalAmount(BigDecimal.valueOf(1000));
         order.setStatus(OrderStatus.PENDING);
+        order.setCustomer(createTestCustomer());
 
         when(orderRepository.findById(1L))
                 .thenReturn(Optional.of(order));
@@ -146,4 +173,3 @@ class OrderServiceTest {
         verify(orderRepository, never()).save(any(Order.class));
     }
 }
-

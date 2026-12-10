@@ -1,5 +1,6 @@
 package com.ecommerce.customer.model;
 
+import com.ecommerce.common.BaseAuditableEntity;
 import com.ecommerce.order.model.Order;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -22,7 +23,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Customer {
+public class Customer extends BaseAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -1,5 +1,8 @@
+
 package com.ecommerce.order.integration.controller;
 
+import com.ecommerce.customer.model.Customer;
+import com.ecommerce.customer.repository.CustomerRepository;
 import com.ecommerce.product.model.Product;
 import com.ecommerce.product.repository.ProductRepository;
 
@@ -27,10 +30,21 @@ class OrderControllerIntegrationTest {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private CustomerRepository customerRepository;
+
     private Product product;
+    private Customer customer;
 
     @BeforeEach
     void setUp() {
+
+        customer = new Customer();
+        customer.setName("Test Customer");
+        customer.setEmail("test-" + System.nanoTime() + "@example.com");
+        customer.setPhone("9876543210");
+
+        customer = customerRepository.save(customer);
 
         product = new Product();
         product.setName("Test Keyboard " + System.nanoTime());
@@ -39,20 +53,24 @@ class OrderControllerIntegrationTest {
         product = productRepository.save(product);
     }
 
+    private String createOrderRequest(Long productId, int quantity) {
+        return """
+            {
+                "customerId": %d,
+                "items": [
+                    {
+                        "productId": %d,
+                        "quantity": %d
+                    }
+                ]
+            }
+            """.formatted(customer.getId(), productId, quantity);
+    }
 
     @Test
     void shouldPlaceOrderSuccessfully() throws Exception {
 
-        String requestBody = """
-            {
-                "items": [
-                    {
-                        "productId": %d,
-                        "quantity": 2
-                    }
-                ]
-            }
-            """.formatted(product.getId());
+        String requestBody = createOrderRequest(product.getId(), 2);
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -61,22 +79,14 @@ class OrderControllerIntegrationTest {
                 .andExpect(jsonPath("$.orderNumber").exists())
                 .andExpect(jsonPath("$.totalAmount").value(2000.0))
                 .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.customerId").value(customer.getId()))
                 .andExpect(jsonPath("$.items.length()").value(1));
     }
 
     @Test
     void shouldGetOrderByIdSuccessfully() throws Exception {
 
-        String requestBody = """
-            {
-                "items": [
-                    {
-                        "productId": %d,
-                        "quantity": 2
-                    }
-                ]
-            }
-            """.formatted(product.getId());
+        String requestBody = createOrderRequest(product.getId(), 2);
 
         String response = mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -94,22 +104,14 @@ class OrderControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(orderId))
                 .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.customerId").value(customer.getId()))
                 .andExpect(jsonPath("$.items.length()").value(1));
     }
 
     @Test
     void shouldGetAllOrdersSuccessfully() throws Exception {
 
-        String requestBody = """
-            {
-                "items": [
-                    {
-                        "productId": %d,
-                        "quantity": 1
-                    }
-                ]
-            }
-            """.formatted(product.getId());
+        String requestBody = createOrderRequest(product.getId(), 1);
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -119,21 +121,14 @@ class OrderControllerIntegrationTest {
         mockMvc.perform(get("/api/orders"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(3));    }
+                .andExpect(jsonPath("$[?(@.customerId == " +
+                        customer.getId() + ")]").isNotEmpty());
+    }
 
     @Test
     void shouldReturn404WhenProductDoesNotExist() throws Exception {
 
-        String requestBody = """
-            {
-                "items": [
-                    {
-                        "productId": 999999,
-                        "quantity": 1
-                    }
-                ]
-            }
-            """;
+        String requestBody = createOrderRequest(999999L, 1);
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -148,9 +143,10 @@ class OrderControllerIntegrationTest {
 
         String requestBody = """
             {
+                "customerId": %d,
                 "items": []
             }
-            """;
+            """.formatted(customer.getId());
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -161,16 +157,7 @@ class OrderControllerIntegrationTest {
     @Test
     void shouldUpdateOrderStatusSuccessfully() throws Exception {
 
-        String requestBody = """
-            {
-                "items": [
-                    {
-                        "productId": %d,
-                        "quantity": 1
-                    }
-                ]
-            }
-            """.formatted(product.getId());
+        String requestBody = createOrderRequest(product.getId(), 1);
 
         String response = mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -194,6 +181,4 @@ class OrderControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
     }
-
 }
-
