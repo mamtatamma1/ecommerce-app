@@ -3,6 +3,7 @@ package com.ecommerce.order.service;
 import com.ecommerce.customer.model.Customer;
 import com.ecommerce.customer.repository.CustomerRepository;
 import com.ecommerce.exception.ResourceNotFoundException;
+import com.ecommerce.inventory.service.InventoryService;
 import com.ecommerce.order.dto.OrderItemResponse;
 import com.ecommerce.order.dto.OrderRequest;
 import com.ecommerce.order.dto.OrderResponse;
@@ -26,11 +27,13 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final CustomerRepository customerRepository;
+    private final InventoryService inventoryService;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, CustomerRepository customerRepository) {
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, CustomerRepository customerRepository, InventoryService inventoryService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.customerRepository = customerRepository;
+        this.inventoryService = inventoryService;
     }
 
     @Transactional
@@ -81,6 +84,9 @@ public class OrderService {
         order.setCustomer(customer);
         Order savedOrder = orderRepository.save(order);
 
+        // Reserve inventory for the newly created order
+        inventoryService.reserveStock(savedOrder);
+
         return toOrderResponse(savedOrder);
 
     }
@@ -122,11 +128,24 @@ public class OrderService {
                         (currentStatus == OrderStatus.CONFIRMED &&
                                 newStatus == OrderStatus.COMPLETED);
 
+        // Validate before performing inventory operations
         if (!validTransition) {
             throw new IllegalStateException(
                     "Cannot change order status from "
                             + currentStatus + " to " + newStatus
             );
+        }
+
+        // Synchronize order status with inventory
+        if (currentStatus == OrderStatus.PENDING
+                && newStatus == OrderStatus.CONFIRMED) {
+
+            inventoryService.confirmReservation(id);
+
+        } else if (currentStatus == OrderStatus.PENDING
+                && newStatus == OrderStatus.CANCELLED) {
+
+            inventoryService.releaseReservation(id);
         }
 
         order.setStatus(newStatus);

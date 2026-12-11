@@ -3,6 +3,8 @@ package com.ecommerce.order.integration.controller;
 
 import com.ecommerce.customer.model.Customer;
 import com.ecommerce.customer.repository.CustomerRepository;
+import com.ecommerce.inventory.model.Inventory;
+import com.ecommerce.inventory.repository.InventoryRepository;
 import com.ecommerce.product.model.Product;
 import com.ecommerce.product.repository.ProductRepository;
 
@@ -33,6 +35,9 @@ class OrderControllerIntegrationTest {
     @Autowired
     private CustomerRepository customerRepository;
 
+    @Autowired
+    private InventoryRepository inventoryRepository;
+
     private Product product;
     private Customer customer;
 
@@ -51,6 +56,14 @@ class OrderControllerIntegrationTest {
         product.setPrice(1000.0);
 
         product = productRepository.save(product);
+
+        // Create inventory for the test product
+        Inventory inventory = new Inventory();
+        inventory.setProduct(product);
+        inventory.setAvailableQuantity(1000);
+        inventory.setReservedQuantity(0);
+
+        inventoryRepository.save(inventory);
     }
 
     private String createOrderRequest(Long productId, int quantity) {

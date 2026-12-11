@@ -4,6 +4,7 @@ package com.ecommerce.order.service;
 import com.ecommerce.customer.model.Customer;
 import com.ecommerce.customer.repository.CustomerRepository;
 import com.ecommerce.exception.ResourceNotFoundException;
+import com.ecommerce.inventory.service.InventoryService;
 import com.ecommerce.order.dto.OrderRequest;
 import com.ecommerce.order.dto.OrderResponse;
 import com.ecommerce.order.model.Order;
@@ -39,6 +40,9 @@ class OrderServiceTest {
     @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
+    private InventoryService inventoryService;
+
     @InjectMocks
     private OrderService orderService;
 
@@ -65,7 +69,11 @@ class OrderServiceTest {
                 .thenReturn(Optional.of(product));
 
         when(orderRepository.save(any(Order.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> {
+                    Order order = invocation.getArgument(0);
+                    order.setId(1L);
+                    return order;
+                });
 
         OrderRequest request = new OrderRequest(
                 1L,
@@ -83,6 +91,7 @@ class OrderServiceTest {
 
         verify(customerRepository, times(1)).findById(1L);
         verify(orderRepository, times(1)).save(any(Order.class));
+        verify(inventoryService, times(1)).reserveStock(any(Order.class));
     }
 
     @Test
@@ -102,6 +111,7 @@ class OrderServiceTest {
         );
 
         verify(orderRepository, never()).save(any(Order.class));
+        verify(inventoryService, never()).reserveStock(any(Order.class));
     }
 
     @Test
@@ -149,6 +159,7 @@ class OrderServiceTest {
 
         assertEquals(OrderStatus.CONFIRMED, response.getStatus());
 
+        verify(inventoryService, times(1)).confirmReservation(1L);
         verify(orderRepository).save(any(Order.class));
     }
 
@@ -171,5 +182,7 @@ class OrderServiceTest {
         );
 
         verify(orderRepository, never()).save(any(Order.class));
+        verify(inventoryService, never()).confirmReservation(anyLong());
+        verify(inventoryService, never()).releaseReservation(anyLong());
     }
 }
